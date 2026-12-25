@@ -297,6 +297,10 @@ class FlatDictTests(unittest.TestCase):
 class FlatterDictTests(FlatDictTests):
     TEST_CLASS = flatdict.FlatterDict
 
+    def test_as_dict_list_mixing_scalars_and_containers(self):
+        for value in ({'a': [1, [1]]}, {'a': [1, {'b': 2}]}):
+            self.assertEqual(flatdict.FlatterDict(value).as_dict(), value)
+
     FLAT_EXPECTATION: typing.ClassVar[dict] = {
         'foo:bar:baz': 0,
         'foo:bar:qux': 1,
