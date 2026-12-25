@@ -457,11 +457,11 @@ class FlatterDict(FlatDict):
                     ck = ck.split(self._delimiter, 1)[0]
                 if isinstance(self._values[pk], FlatterDict) and pk not in out:
                     if self._values[pk].original_type is tuple:
-                        out[pk] = tuple(self._child_as_list(pk))
+                        out[pk] = tuple(self._child_as_list(self._values[pk]))
                     elif self._values[pk].original_type is list:
-                        out[pk] = self._child_as_list(pk)
+                        out[pk] = self._child_as_list(self._values[pk])
                     elif self._values[pk].original_type is set:
-                        out[pk] = set(self._child_as_list(pk))
+                        out[pk] = set(self._child_as_list(self._values[pk]))
                     elif self._values[pk].original_type is dict:
                         out[pk] = self._values[pk].as_dict()
             else:
@@ -472,20 +472,15 @@ class FlatterDict(FlatDict):
         return out
 
     def _child_as_list(
-        self, pk: str, ck: str | None = None
+        self, subset: 'FlatterDict'
     ) -> list[typing.Any]:
         """Returns a list of values from the child FlatterDict instance
         with string based integer keys.
 
-        :param str pk: The parent key
-        :param str ck: The child key, optional
+        :param FlatterDict subset: The child FlatterDict to convert
         :rtype: list
 
         """
-        if ck is None:
-            subset = self._values[pk]
-        else:
-            subset = self._values[pk][ck]
         # Check if keys has delimiter, which implies deeply nested dict
         keys = subset.keys()
         if any(self._has_delimiter(k) for k in keys):
@@ -495,11 +490,11 @@ class FlatterDict(FlatDict):
                 if not isinstance(subset[k], FlatterDict):
                     out.append(subset[k])
                 elif subset[k].original_type is tuple:
-                    out.append(tuple(self._child_as_list(pk, k)))
+                    out.append(tuple(self._child_as_list(subset[k])))
                 elif subset[k].original_type is list:
-                    out.append(self._child_as_list(pk, k))
+                    out.append(self._child_as_list(subset[k]))
                 elif subset[k].original_type is set:
-                    out.append(set(self._child_as_list(pk, k)))
+                    out.append(set(self._child_as_list(subset[k])))
                 elif subset[k].original_type is dict:
                     out.append(subset[k].as_dict())
             return out
