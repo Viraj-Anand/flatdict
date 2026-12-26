@@ -300,6 +300,14 @@ class FlatDictTests(unittest.TestCase):
         self.assertIsInstance(out['a'], dict)
         self.assertNotIsInstance(out['a'], flatdict.FlatDict)
 
+    def test_nonmapping_intermediate_is_missing(self):
+        d = self.TEST_CLASS({'a': 1})
+        with self.assertRaises(KeyError):
+            d['a:b']
+        self.assertEqual(d.get('a:b', 'x'), 'x')
+        self.assertNotIn('a:b', d)
+        self.assertEqual(d.pop('a:b', 'x'), 'x')
+
 
 class FlatterDictTests(FlatDictTests):
     TEST_CLASS = flatdict.FlatterDict
