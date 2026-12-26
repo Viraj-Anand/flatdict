@@ -294,6 +294,13 @@ class FlatDictTests(unittest.TestCase):
         self.assertDictEqual(value, expectation)
 
 
+    def test_as_dict_empty_nested_dict(self):
+        out = self.TEST_CLASS({'a': {}}).as_dict()
+        self.assertEqual(out, {'a': {}})
+        self.assertIsInstance(out['a'], dict)
+        self.assertNotIsInstance(out['a'], flatdict.FlatDict)
+
+
 class FlatterDictTests(FlatDictTests):
     TEST_CLASS = flatdict.FlatterDict
 
