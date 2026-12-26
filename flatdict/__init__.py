@@ -38,8 +38,11 @@ class FlatDict(collections.abc.MutableMapping[str, typing.Any]):
 
         """
         if self._has_delimiter(key):
-            pk, ck = key.split(self._delimiter, 1)
-            return pk in self._values and ck in self._values[pk]
+            try:
+                self[key]
+            except KeyError:
+                return False
+            return True
         return key in self._values
 
     def __delitem__(self, key: str) -> None:
@@ -97,7 +100,10 @@ class FlatDict(collections.abc.MutableMapping[str, typing.Any]):
         values = self._values
         key = [key] if isinstance(key, int) else key.split(self._delimiter)
         for part in key:
-            values = values[part]
+            try:
+                values = values[part]
+            except TypeError:
+                raise KeyError(part) from None
         return values
 
     def __iter__(self) -> collections.abc.Iterator[str]:
