@@ -309,6 +309,13 @@ class FlatterDictTests(FlatDictTests):
         for value in ({'a': [1, [1]]}, {'a': [1, {'b': 2}]}):
             self.assertEqual(flatdict.FlatterDict(value).as_dict(), value)
 
+    def test_as_dict_empty_containers_in_list(self):
+        value = {'a': [[], True, {}]}
+        out = flatdict.FlatterDict(value).as_dict()
+        self.assertEqual(out, value)
+        self.assertIs(type(out['a'][0]), list)
+        self.assertIs(type(out['a'][2]), dict)
+
     FLAT_EXPECTATION: typing.ClassVar[dict] = {
         'foo:bar:baz': 0,
         'foo:bar:qux': 1,
